@@ -1,0 +1,11 @@
+const {test,expect}=require('@playwright/test');
+let errors;
+test.beforeEach(async({page})=>{errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());await page.goto('/index.html');});
+test.afterEach(()=>expect(errors).toEqual([]));
+async function start(page){await page.evaluate(()=>start('천맥국'));await expect(page.locator('#stats')).toContainText('천맥국');}
+test('initial screen and country selection',async({page})=>{await expect(page.locator('#content')).toContainText('국가 선택');await start(page);await page.screenshot({path:'test-results/game-screen.png',fullPage:true});});
+test('catalog and ownership invariants',async({page})=>{await start(page);const v=await page.evaluate(()=>({cities:cities.length,items:catalog.length,horses:catalog.filter(i=>i.slot==='명마').length,slots:slots.length,owners:s.owners.length,unique:new Set(catalog.map(i=>i.id)).size}));expect(v.cities).toBe(160);expect(v.items).toBeGreaterThanOrEqual(500);expect(v.horses).toBe(50);expect(v.slots).toBe(9);expect(v.owners).toBe(v.cities);expect(v.unique).toBe(v.items);});
+test('120 monthly turns and save reload',async({page})=>{await start(page);const v=await page.evaluate(()=>{for(let i=0;i<120;i++)next();return {turn:s.turn,gold:s.gold,food:s.food,army:s.army,heroes:s.heroes.map(h=>h.id),pets:s.pets.map(p=>p.id)};});expect(v.turn).toBe(120);for(const k of ['gold','food','army']){expect(Number.isFinite(v[k])).toBeTruthy();expect(v[k]).toBeGreaterThanOrEqual(0);}expect(new Set(v.heroes).size).toBe(v.heroes.length);expect(new Set(v.pets).size).toBe(v.pets.length);await page.reload();expect(await page.evaluate(()=>s.turn)).toBe(120);});
+test('major menu rendering',async({page})=>{await start(page);for(const name of ['내정','외교','왕조','던전','보물','설정']){await page.evaluate(n=>{tab=n;render()},name);await expect(page.locator('#content')).not.toBeEmpty();}});
+
+test("facility navigation",async({page})=>{await start(page);await page.evaluate(()=>{enter51(selected);openRoom98("barracks");roomSelect98("징병소")});expect(await page.evaluate(()=>room98)).toBe("barracks");await page.evaluate(()=>{cityBack98();openRoom98("inn")});expect(await page.evaluate(()=>room98)).toBe("inn");await page.evaluate(()=>{cityBack98();openRoom98("shop");roomSelect98("구매")});expect(await page.evaluate(()=>shopOffer98().length)).toBeGreaterThan(0);});
