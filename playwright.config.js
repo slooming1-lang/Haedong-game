@@ -1,0 +1,2 @@
+const {defineConfig}=require('@playwright/test');
+module.exports=defineConfig({testDir:'./tests',timeout:120000,reporter:[['list'],['html',{open:'never'}]],use:{baseURL:'http://127.0.0.1:8080',viewport:{width:1280,height:720},screenshot:'only-on-failure',trace:'retain-on-failure'},webServer:{command:'npx http-server app/src/main/assets -p 8080 -c-1',url:'http://127.0.0.1:8080',reuseExistingServer:false}});
